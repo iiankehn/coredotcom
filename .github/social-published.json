@@ -9,7 +9,8 @@
   "posts/macos-private-folders-access-2026.html": {
     "threads": {
       "id": "18004590543010053",
-      "status": "published"
+      "status": "published",
+      "tested": true
     }
   }
 }

@@ -16,7 +16,8 @@
   "posts/micron-mobile-nand-exit-2026.html": {
     "threads": {
       "id": "18099029834154283",
-      "status": "published"
+      "status": "published",
+      "tested": true
     }
   }
 }

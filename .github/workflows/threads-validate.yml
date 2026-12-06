@@ -1,0 +1,45 @@
+name: Validate CORE Threads account
+on:
+  push:
+    branches: [feature/threads-publishing]
+    paths: ['.github/workflows/threads-validate.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the Threads account without posting
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          class NoRedirects(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          token = os.environ.get("THREADS_ACCESS_TOKEN")
+          if not token:
+              raise SystemExit("THREADS_ACCESS_TOKEN is missing.")
+          request = Request(
+              "https://graph.threads.net/v1.0/me?fields=id,username",
+              headers={"Authorization": "Bearer " + token},
+          )
+          try:
+              with build_opener(NoRedirects).open(request, timeout=20) as response:
+                  profile = json.load(response)
+              matches = (
+                  str(profile.get("id", "")).isdigit()
+                  and str(profile.get("username", "")).casefold() == "iianakehn"
+              )
+          except Exception:
+              raise SystemExit("Threads account validation failed.") from None
+          if not matches:
+              raise SystemExit("Threads did not return the expected CORE account.")
+          print("Validated Threads account @iianakehn. No post was sent.")
+          PY

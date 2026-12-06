@@ -5,5 +5,10 @@
       "status": "published",
       "tested": true
     }
+  },
+  "posts/macos-private-folders-access-2026.html": {
+    "threads": {
+      "status": "pending"
+    }
   }
 }

@@ -1,0 +1,56 @@
+name: Publish CORE to Threads
+on:
+  push:
+    branches: [main]
+    paths: ['posts/*.html']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      article:
+        description: 'Public CORE article filename including .html'
+        required: true
+      confirm:
+        description: 'Type PUBLISH to authorize one public Threads post'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: core-social-publishing
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+  integrations:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.confirm == 'PUBLISH') || (github.event_name == 'push' && vars.SOCIAL_PUBLISH_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Configure state commits
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Validate or publish
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          ARTICLE: ${{ inputs.article }}
+          SOCIAL_MODE: ${{ github.event_name == 'workflow_dispatch' && 'test' || 'publish' }}
+          SOCIAL_PUBLISH_ENABLED: ${{ vars.SOCIAL_PUBLISH_ENABLED }}
+          SOCIAL_ACTIVATION_SHA: ${{ vars.SOCIAL_ACTIVATION_SHA }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          LEDGER_COMMIT: 'true'
+        run: python scripts/social_publish.py

@@ -17,6 +17,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          from urllib.error import HTTPError, URLError
           from urllib.request import HTTPRedirectHandler, Request, build_opener
 
           class NoRedirects(HTTPRedirectHandler):
@@ -28,7 +29,7 @@ jobs:
               raise SystemExit("THREADS_ACCESS_TOKEN is missing.")
           request = Request(
               "https://graph.threads.net/v1.0/me?fields=id,username",
-              headers={"Authorization": "Bearer " + token},
+              headers={"Authorization": "Bearer " + token.strip()},
           )
           try:
               with build_opener(NoRedirects).open(request, timeout=20) as response:
@@ -37,8 +38,17 @@ jobs:
                   str(profile.get("id", "")).isdigit()
                   and str(profile.get("username", "")).casefold() == "iianakehn"
               )
-          except Exception:
-              raise SystemExit("Threads account validation failed.") from None
+          except HTTPError as error:
+              try:
+                  code = json.load(error).get("error", {}).get("code")
+              except (ValueError, AttributeError):
+                  code = None
+              suffix = f", Meta code {code}" if type(code) is int else ""
+              raise SystemExit(f"Threads profile request returned HTTP {error.code}{suffix}.") from None
+          except (URLError, TimeoutError):
+              raise SystemExit("The GitHub runner could not reach the Threads API.") from None
+          except (ValueError, AttributeError):
+              raise SystemExit("Threads returned an unexpected profile response.") from None
           if not matches:
               raise SystemExit("Threads did not return the expected CORE account.")
           print("Validated Threads account @iianakehn. No post was sent.")

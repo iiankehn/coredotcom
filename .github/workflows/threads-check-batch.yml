@@ -1,0 +1,23 @@
+name: Verify December 5 Threads posts
+on:
+  push:
+    branches: [feature/threads-publishing]
+    paths: ['.github/workflows/threads-check-batch.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json
+          from urllib.request import Request, urlopen
+          req = Request("https://graph.threads.net/v1.0/me/threads?fields=id,text,permalink&limit=50", headers={"Authorization":"Bearer "+os.environ["TOKEN"].strip()})
+          posts = json.load(urlopen(req, timeout=20))["data"]
+          for slug in ["basicclips-apple-bookmarking-app-2026", "macos-private-folders-access-2026", "micron-mobile-nand-exit-2026"]:
+              url = "https://core.iiankehn.com/posts/" + slug + ".html"
+              matches = [p for p in posts if url in p.get("text","")]
+              print(slug, len(matches), *[p["permalink"] for p in matches])
+          PY

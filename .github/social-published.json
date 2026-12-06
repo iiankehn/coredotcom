@@ -2,7 +2,8 @@
   "posts/basicclips-apple-bookmarking-app-2026.html": {
     "threads": {
       "id": "17993866569075894",
-      "status": "published"
+      "status": "published",
+      "tested": true
     }
   }
 }

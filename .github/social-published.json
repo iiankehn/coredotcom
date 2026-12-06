@@ -12,5 +12,10 @@
       "status": "published",
       "tested": true
     }
+  },
+  "posts/micron-mobile-nand-exit-2026.html": {
+    "threads": {
+      "status": "pending"
+    }
   }
 }

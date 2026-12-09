@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 from urllib.error import HTTPError
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,14 +20,23 @@ class Article(HTMLParser):
         self.title = self.description = ''
         self.in_h1 = False
         self.canonical = ''
+        self.in_feature = False
+        self.image = ''
+        self.image_alt = ''
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'figure':
+            self.in_feature = 'article-image' in attrs.get('class', '').split()
+        if tag == 'img' and self.in_feature and not self.image:
+            self.image = attrs.get('src', '')
+            self.image_alt = attrs.get('alt', '')
         if tag == 'link' and 'canonical' in attrs.get('rel','').lower().split():
             self.canonical = attrs.get('href','')
         if tag == 'meta' and attrs.get('name') == 'description':
             self.description = attrs.get('content', '')
         if tag == 'h1': self.in_h1 = True
     def handle_endtag(self, tag):
+        if tag == 'figure': self.in_feature = False
         if tag == 'h1': self.in_h1 = False
     def handle_data(self, data):
         if self.in_h1: self.title += data
@@ -86,6 +95,8 @@ def public_article(path):
             if expected.title and article.title == expected.title and article.description == expected.description:
                 if article.canonical and article.canonical != url:
                     raise APIError('Canonical URL mismatch')
+                if not expected.image or article.image != expected.image:
+                    raise APIError('Featured image missing or awaiting deployment')
                 return article, url
         except (OSError, APIError):
             pass
@@ -93,10 +104,39 @@ def public_article(path):
             time.sleep(10)
     raise APIError('Published article could not be verified')
 
+def prepare_image(article, url, path):
+    image_url = urljoin(url, article.image)
+    if not article.image or not image_url.startswith(SITE + '/assets/images/'):
+        raise APIError('Expected a CORE article illustration')
+    source = (ROOT / urlsplit(image_url).path.lstrip('/')).resolve()
+    if not source.is_relative_to((ROOT / 'assets/images').resolve()) or source.suffix.lower() not in {
+        '.svg', '.png', '.jpg', '.jpeg', '.webp'
+    }:
+        raise APIError('Unsupported article illustration')
+    target = ROOT / '.github/threads-media' / (path.stem + '.jpg')
+    target.parent.mkdir(exist_ok=True)
+    env = {'PATH': os.environ['PATH']}
+    raster = None
+    image_input = str(source) + '[0]'
+    if source.suffix.lower() == '.svg':
+        raster = subprocess.run(['rsvg-convert', '--width', '1800', '--height', '1800',
+                                 '--keep-aspect-ratio'], input=source.read_bytes(),
+                                stdout=subprocess.PIPE, check=True, timeout=60, env=env).stdout
+        image_input = 'png:-'
+    subprocess.run(['convert', image_input, '-auto-orient', '-thumbnail', '1800x1800>',
+                    '-background', 'white', '-alpha', 'remove', '-colorspace', 'sRGB',
+                    '-strip', '-quality', '88', str(target)], check=True, timeout=60,
+                   input=raster, env=env)
+    return target.relative_to(ROOT)
+
 def threads(article, url):
     uid, auth = profile()
     base = 'https://graph.threads.net/v1.0/'
-    form = urlencode({'media_type': 'TEXT', 'text': text_for(article, url)}).encode()
+    # The pending ledger commit also publishes the rendered artwork.
+    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    image_url = f'https://raw.githubusercontent.com/iiankehn/coredotcom/{revision}/{quote(article.media_path.as_posix())}'
+    form = urlencode({'media_type': 'IMAGE', 'image_url': image_url,
+                      'alt_text': article.image_alt, 'text': text_for(article, url)}).encode()
     container = request(base+quote(uid, safe='')+'/threads', form,
                         {**auth, 'Content-Type': 'application/x-www-form-urlencoded'}, 'POST')['id']
     for _ in range(10):
@@ -174,6 +214,8 @@ def main():
         if key in ledger:
             continue
         article, url = public_article(path)
+        article.media_path = prepare_image(article, url, path)
+        subprocess.run(['git', 'add', '--', article.media_path], cwd=ROOT, check=True)
         publish_once(ledger, key, 'threads', article, url)
         if mode == 'test':
             ledger[key]['threads']['tested'] = True

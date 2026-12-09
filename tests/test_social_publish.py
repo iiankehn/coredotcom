@@ -64,3 +64,34 @@ class SocialTests(unittest.TestCase):
                 s.profile()
             self.assertEqual(api.call_count, 1)
             self.assertIn('/me?', api.call_args.args[0])
+
+    def test_threads_uploads_featured_image_with_article_link(self):
+        from urllib.parse import parse_qs
+        path = s.ROOT / 'posts/instagram-parent-sextortion-alerts-2026.html'
+        article = s.Article()
+        article.feed(path.read_text())
+        self.assertEqual(article.image, '../assets/images/instagram-parent-sextortion-alerts-2026.svg')
+        url = s.SITE + '/posts/' + path.name
+        article.media_path = Path('.github/threads-media/example.jpg')
+        with patch.object(s, 'profile', return_value=('123', {})), patch.object(s.subprocess, 'check_output', return_value='abc'), patch.object(s, 'request', side_effect=[{'id':'1'}, {'status':'FINISHED'}, {'id':'2'}]) as api:
+            self.assertEqual(s.threads(article, url), '2')
+            form = parse_qs(api.call_args_list[0].args[1].decode())
+            self.assertEqual(form['media_type'], ['IMAGE'])
+            self.assertTrue(form['image_url'][0].endswith('/abc/.github/threads-media/example.jpg'))
+            self.assertEqual(form['alt_text'], [article.image_alt])
+            self.assertIn(url, form['text'][0])
+
+    def test_renders_core_feature_art_as_jpeg(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '.github').mkdir()
+            (root / 'assets/images').mkdir(parents=True)
+            for name in ['instagram-parent-sextortion-alerts-2026', 'micron-mobile-nand-exit-2026']:
+                path = s.ROOT / 'posts' / (name + '.html')
+                article = s.Article()
+                article.feed(path.read_text())
+                source = (path.parent / article.image).resolve()
+                (root / 'assets/images' / source.name).write_bytes(source.read_bytes())
+                with patch.object(s, 'ROOT', root):
+                    output = s.prepare_image(article, s.SITE + '/posts/' + path.name, path)
+                self.assertTrue((root / output).read_bytes().startswith(bytes.fromhex('ffd8ff')))

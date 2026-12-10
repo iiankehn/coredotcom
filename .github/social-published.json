@@ -37,5 +37,10 @@
       "status": "published",
       "tested": true
     }
+  },
+  "posts/philips-hue-secure-apple-home-2026.html": {
+    "threads": {
+      "status": "pending"
+    }
   }
 }

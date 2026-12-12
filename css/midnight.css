@@ -207,3 +207,10 @@
 }
 .midnight-post .article-image img { display: block; }
 .midnight-post .reading h3 { color: var(--text); }
+
+.midnight-post .article-image figcaption {
+  margin-top: .75rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.45;
+}

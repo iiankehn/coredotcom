@@ -57,3 +57,32 @@
   min-height: 2.75rem;
   color: var(--accent);
 }
+
+.midnight-home .project h1 { text-wrap: balance; }
+
+@media (max-width: 45.99rem) {
+  .midnight-home .projects:not(.story-archive) > .project:not(.story-highlight):nth-child(n + 4 of .project) {
+    row-gap: .25rem;
+  }
+
+  .midnight-home .projects:not(.story-archive) > .project:not(.story-highlight):nth-child(n + 4 of .project) p:not(.tag) {
+    display: none;
+  }
+
+  .midnight-home .projects:not(.story-archive) > .project.has-image:not(.story-highlight):nth-child(n + 4 of .project) {
+    grid-template-columns: minmax(0, 1fr) clamp(4.75rem, 24vw, 7rem);
+    grid-template-areas: "title image" "meta image";
+    column-gap: .875rem;
+    align-content: start;
+    align-items: center;
+  }
+
+  .midnight-home .projects:not(.story-archive) > .project:not(.story-highlight):nth-child(n + 4 of .project) h3 {
+    font-size: clamp(1.1rem, 4.3vw, 1.3rem);
+  }
+
+  .midnight-home .projects:not(.story-archive) > .project:not(.story-highlight):nth-child(n + 4 of .project) .tile-image {
+    aspect-ratio: 4 / 3;
+    margin: 0;
+  }
+}

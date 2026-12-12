@@ -35,7 +35,8 @@ Then visit `http://localhost:8000`.
 2. Replace the title, meta description, category and field-note number, headline, deck, date, reading time, body, and end-note number.
 3. Add the featured image figure and the “Original reporting” credit. The template doesn't include them; copy them from a recent post.
 4. Add a matching `.project.has-image` card to `index.html` in date order, newest first. Set its `data-topic` to a topic key from `js/feed.js` and use the same key in the article’s topic link.
-5. Preview the homepage and the post, then commit to `main`.
+5. Generate feed previews with `python scripts/prepare_feed_images.py` (requires Pillow), and include the new previews in the commit.
+6. Preview the homepage and the post, then commit to `main`.
 
 See `BUILD_NOTES.md` for the full checklist.
 

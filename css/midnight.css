@@ -3,9 +3,11 @@
   --text: #f6f7fb;
   --muted: #b6becb;
   --accent: #80c7f6;
+  --image-shadow: 0 .75rem 1.75rem -1rem #02050b, 0 1.8rem 3.8rem -2.25rem #000a;
   background:
-    radial-gradient(ellipse 52rem 36rem at 55% 17rem, #132238 0%, transparent 75%),
-    radial-gradient(ellipse 48rem 27rem at 42% 73rem, #111d30 0%, transparent 76%),
+    radial-gradient(ellipse 56rem 38rem at 74% 11rem, #1a304a 0%, transparent 74%),
+    radial-gradient(ellipse 46rem 34rem at 17% 35rem, #181c33 0%, transparent 75%),
+    radial-gradient(ellipse 52rem 39rem at 70% 75rem, #14243a 0%, transparent 77%),
     var(--bg);
 }
 
@@ -87,6 +89,9 @@
   margin: .55rem 0 .15rem;
   aspect-ratio: 16 / 10;
 }
+
+.midnight-home .tile-image,
+.midnight-post .article-image img { box-shadow: var(--image-shadow); }
 
 .midnight-home .story-highlight .tile-image { aspect-ratio: 16 / 9; }
 :is(.midnight-home, .midnight-about, .midnight-post) .site-footer { border: 0; }

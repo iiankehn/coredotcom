@@ -120,12 +120,6 @@
       event.preventDefault();
       location.assign(archiveUrl(1, topic, form.querySelector('input').value.trim()));
     });
-    if (search) {
-      const clear = document.createElement('a');
-      clear.href = archiveUrl(1, topic, '');
-      clear.textContent = 'Clear search';
-      form.append(clear);
-    }
     controls.prepend(form);
   }
 
@@ -227,6 +221,7 @@
     latestLink.href = './#latest';
     latestLink.removeAttribute('aria-current');
   }
+  if (explore) document.querySelector('[data-explore-nav]')?.setAttribute('aria-current', 'page');
 
   const title = document.createElement('h1');
   title.textContent = titleText;
@@ -239,12 +234,20 @@
   }
   if (location.hash === '#archive-query') searchForm.querySelector('input').focus();
 
-  if (search) {
-    const results = document.createElement('p');
-    results.className = 'archive-results';
-    results.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${search}”`;
-    controls.after(results);
+  const results = document.createElement('div');
+  results.className = 'archive-results';
+  const count = document.createElement('span');
+  const quantity = `${matches.length} ${matches.length === 1 ? 'story' : 'stories'}`;
+  count.textContent = [search ? `${quantity} for “${search}”` : quantity, labels.get(topic)]
+    .filter(Boolean).join(' · ');
+  results.append(count);
+  if (topic || search) {
+    const reset = document.createElement('a');
+    reset.href = archiveUrl(1, '', '');
+    reset.textContent = 'Clear filters';
+    results.append(reset);
   }
+  controls.after(results);
 
   for (const story of visible) {
     const heading = story.querySelector('h1, h2, h3');
@@ -267,7 +270,13 @@
       : view === 'saved' && !savedStories.size
         ? 'Open any article and select Save story to add it here.'
         : 'No stories match this selection.';
-    controls.after(empty);
+    if (topic && search) {
+      const broaden = document.createElement('a');
+      broaden.href = archiveUrl(1, '', search);
+      broaden.textContent = 'Search all topics';
+      empty.append(' ', broaden);
+    }
+    results.after(empty);
     return;
   }
 

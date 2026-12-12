@@ -275,3 +275,14 @@
     gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
   }
 }
+
+.archive-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+.archive-results a,
+.archive-empty a { color: var(--accent); }

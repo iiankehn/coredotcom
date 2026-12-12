@@ -214,3 +214,13 @@
   font-size: .8125rem;
   line-height: 1.45;
 }
+
+@media (max-width: 26rem) {
+  :is(.midnight-home, .midnight-about, .midnight-post) .header-inner { gap: .65rem; }
+  :is(.midnight-home, .midnight-about, .midnight-post) .brand { width: clamp(5rem, 26vw, 7rem); }
+  :is(.midnight-home, .midnight-about, .midnight-post) .header-inner nav { gap: .15rem; }
+  :is(.midnight-home, .midnight-about, .midnight-post) .header-inner nav a {
+    padding-inline: .4rem;
+    font-size: .9rem;
+  }
+}

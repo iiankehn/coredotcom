@@ -16,7 +16,6 @@
   --header-clearance: 4rem;
   padding-block: 2.25rem 1.25rem;
   margin-block-end: calc(var(--header-clearance) - 1.25rem);
-  background: #0b1220;
 }
 
 :is(.midnight-home, .midnight-about, .midnight-post) .header-inner {
@@ -33,11 +32,9 @@
   align-items: center;
   min-height: 2.75rem;
   padding: .5rem .75rem;
-  border-radius: .5rem;
-  background: transparent;
-  color: var(--text);
+  color: var(--muted);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -163,8 +160,8 @@
 }
 
 :is(.midnight-home, .midnight-about, .midnight-post) .header-inner nav a[aria-current="page"] {
-  background: #202e43;
   color: var(--text);
+  font-weight: 700;
 }
 :is(.midnight-home, .midnight-about, .midnight-post) .header-inner nav a[aria-current="page"]::after { content: none; }
 

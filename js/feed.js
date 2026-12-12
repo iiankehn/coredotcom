@@ -32,6 +32,7 @@
   const topic = labels.has(requested) ? requested : '';
   const search = (params.get('q') || '').trim().slice(0, 120);
   const isArchive = params.has('archive') || Boolean(topic || view || search);
+  const explore = isArchive && !view;
   const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   const terms = normalize(search).split(/\s+/).filter(Boolean);
   const savedStories = window.coreReader?.savedStories() || new Set();
@@ -129,6 +130,10 @@
   }
 
   const preferences = controls.querySelector('.topic-preferences');
+  if (explore) {
+    modes.hidden = true;
+    preferences.closest('details').hidden = true;
+  }
   const fieldset = preferences.querySelector('fieldset');
   for (const [key, label] of labels) {
     const option = document.createElement('label');
@@ -182,7 +187,7 @@
       category.textContent = labels.get(key);
       meta?.append(' · ', category);
     }
-    if (story.hidden || isArchive) continue;
+    if (story.hidden || (isArchive && !explore)) continue;
 
     const image = story.querySelector(':scope > .tile-image');
     const headlineLink = headlineOf(story);
@@ -205,16 +210,17 @@
     if (stories.length <= homeLimit) return;
     const allStories = document.createElement('a');
     allStories.href = archiveUrl(1, '', '');
-    allStories.textContent = 'Browse all stories →';
+    allStories.textContent = 'Explore all stories →';
     nav.append(allStories);
     feed.after(nav);
     return;
   }
 
   feed.classList.add('story-archive');
+  if (explore) feed.classList.add('story-explore');
   feed.setAttribute('aria-label', 'All stories');
   const selectedView = ({ 'for-you': 'For you', saved: 'Saved stories' })[view];
-  const titleText = [selectedView, labels.get(topic)].filter(Boolean).join(' · ') || 'All stories';
+  const titleText = explore ? 'Explore' : [selectedView, labels.get(topic)].filter(Boolean).join(' · ');
   document.title = `${titleText} — CORE`;
   const latestLink = document.querySelector('.header-inner a[href="#latest"]');
   if (latestLink) {
@@ -225,8 +231,13 @@
   const title = document.createElement('h1');
   title.textContent = titleText;
   latest.remove();
-  feed.prepend(title, controls);
-  if (location.hash === '#archive-query') controls.querySelector('input').focus();
+  const searchForm = controls.querySelector('.archive-search');
+  if (explore) {
+    feed.prepend(title, searchForm, controls);
+  } else {
+    feed.prepend(title, controls);
+  }
+  if (location.hash === '#archive-query') searchForm.querySelector('input').focus();
 
   if (search) {
     const results = document.createElement('p');
@@ -242,10 +253,15 @@
     archiveHeading.append(...heading.childNodes);
     heading.remove();
     story.prepend(archiveHeading);
+    if (explore) {
+      const meta = story.querySelector('.tag');
+      if (meta) story.append(meta);
+    }
   }
 
   if (!visible.length) {
     const empty = document.createElement('p');
+    empty.className = 'archive-empty';
     empty.textContent = view === 'for-you' && !preferred.length
       ? 'Choose your preferred topics to see stories here.'
       : view === 'saved' && !savedStories.size

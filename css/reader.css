@@ -38,12 +38,15 @@
   display: flex;
   align-items: center;
   flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   gap: .375rem .625rem;
 }
 .archive-search input {
   flex: 1 1 12rem;
   min-width: 0;
+  max-width: 100%;
   min-height: 2.75rem;
   padding: .375rem .625rem;
   border: 1px solid var(--muted);
@@ -121,3 +124,5 @@ html[data-article-text="large"] .midnight-post article > div.reading .standfirst
   flex-wrap: wrap;
   gap: .25rem .5rem;
 }
+
+.midnight-about .page-heading h1 { overflow-wrap: anywhere; }

@@ -49,12 +49,7 @@
   const controls = document.createElement('div');
   controls.className = 'feed-controls';
   controls.innerHTML = `
-    <form class="topic-filter">
-      <input type="hidden" name="archive" value="1">
-      <label for="story-topic">Topic</label>
-      <select id="story-topic" name="topic"></select>
-      <button type="submit">Apply filter</button>
-    </form>
+    <nav class="topic-filter" aria-label="Filter stories by topic"></nav>
     <details>
       <summary>Preferred topics</summary>
       <form class="topic-preferences">
@@ -63,9 +58,13 @@
         <p role="status"></p>
       </form>
     </details>`;
-  const select = controls.querySelector('select');
+  const filters = controls.querySelector('.topic-filter');
   for (const [key, label] of [['', 'All topics'], ['for-you', 'For you'], ...labels]) {
-    select.append(new Option(label, key, false, key === topic));
+    const link = document.createElement('a');
+    link.href = archiveUrl(1, key);
+    link.textContent = label;
+    if (key === topic) link.setAttribute('aria-current', 'true');
+    filters.append(link);
   }
 
   const preferences = controls.querySelector('.topic-preferences');

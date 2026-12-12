@@ -99,24 +99,35 @@
 
 .topic-filter {
   display: flex;
+  flex: 1 0 100%;
   flex-wrap: wrap;
-  gap: .5rem;
-  align-items: center;
+  gap: .25rem .375rem;
 }
 
-.feed-controls :is(select, button, summary) {
+.topic-filter a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .375rem .625rem;
+  border-radius: .5rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: .9rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.topic-filter a:hover { color: var(--accent); }
+.topic-filter a[aria-current="true"] {
+  color: var(--text);
+  background: #202e43;
+  font-weight: 650;
+}
+
+.feed-controls :is(button, summary) {
   min-height: 2.75rem;
   font: inherit;
   font-size: .9rem;
-}
-
-.feed-controls select {
-  max-width: 100%;
-  padding-inline: .5rem;
-  border: 1px solid #43556e;
-  border-radius: .375rem;
-  background: var(--bg);
-  color: var(--text);
 }
 
 .feed-controls button {

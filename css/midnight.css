@@ -10,7 +10,7 @@
 }
 
 .midnight-home .shell { width: min(48.75rem, calc(100% - 3rem)); }
-.midnight-home .site-header { padding-block: 2.25rem 3.25rem; }
+.midnight-home .site-header { padding-block: 2.25rem 4rem; }
 
 .midnight-home .header-inner {
   display: flex;
@@ -113,7 +113,7 @@
 
 @media (max-width: 45.99rem) {
   .midnight-home .shell { width: min(34rem, calc(100% - 2.5rem)); }
-  .midnight-home .site-header { padding-block: 1.5rem 2rem; }
+  .midnight-home .site-header { padding-block: 1.5rem 2.75rem; }
   .midnight-home .brand { width: 7rem; }
   .midnight-home .projects { gap: 2rem; }
   .midnight-home .projects > h2 { margin-bottom: -.8rem; }

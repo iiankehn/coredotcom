@@ -1,4 +1,4 @@
-.midnight-home {
+:is(.midnight-home, .midnight-about) {
   --bg: #080d17;
   --text: #f6f7fb;
   --muted: #b6becb;
@@ -9,19 +9,19 @@
     var(--bg);
 }
 
-.midnight-home .shell { width: min(48.75rem, calc(100% - 3rem)); }
-.midnight-home .site-header { padding-block: 2.25rem 4rem; }
+:is(.midnight-home, .midnight-about) .shell { width: min(48.75rem, calc(100% - 3rem)); }
+:is(.midnight-home, .midnight-about) .site-header { padding-block: 2.25rem 4rem; }
 
-.midnight-home .header-inner {
+:is(.midnight-home, .midnight-about) .header-inner {
   display: flex;
   gap: 1rem;
   padding: 0;
   border: 0;
 }
 
-.midnight-home .brand { width: 8.5rem; margin: 0; }
-.midnight-home .header-inner nav { gap: 1.5rem; }
-.midnight-home .header-inner nav a {
+:is(.midnight-home, .midnight-about) .brand { width: 8.5rem; margin: 0; }
+:is(.midnight-home, .midnight-about) .header-inner nav { gap: 1.5rem; }
+:is(.midnight-home, .midnight-about) .header-inner nav a {
   padding: .625rem 0;
   color: var(--text);
   font-size: 1rem;
@@ -29,7 +29,7 @@
   letter-spacing: 0;
 }
 
-.midnight-home .header-inner nav a:hover { color: var(--accent); }
+:is(.midnight-home, .midnight-about) .header-inner nav a:hover { color: var(--accent); }
 .midnight-home .projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
 .midnight-home .projects > h2 { margin: .25rem 0 -1.45rem; font-size: 1.6rem; }
 
@@ -89,7 +89,7 @@
 }
 
 .midnight-home .story-highlight .tile-image { aspect-ratio: 16 / 9; }
-.midnight-home .site-footer { border: 0; }
+:is(.midnight-home, .midnight-about) .site-footer { border: 0; }
 
 @media (min-width: 46rem) {
   .midnight-home .project.has-image {
@@ -112,8 +112,8 @@
 }
 
 @media (min-width: 58rem) {
-  .midnight-home .shell { width: min(70rem, calc(100% - clamp(5rem, 14vw, 15rem))); }
-  .midnight-home .site-header { padding-bottom: clamp(4rem, 5vw, 5.5rem); }
+  :is(.midnight-home, .midnight-about) .shell { width: min(70rem, calc(100% - clamp(5rem, 14vw, 15rem))); }
+  :is(.midnight-home, .midnight-about) .site-header { padding-bottom: clamp(4rem, 5vw, 5.5rem); }
   .midnight-home .projects { gap: clamp(3.25rem, 5vw, 5rem); }
   .midnight-home .projects > h2 { margin: .5rem 0 clamp(-2.5rem, -2.5vw, -1.25rem); }
   .midnight-home .project { column-gap: clamp(2.5rem, 5vw, 5rem); }
@@ -140,9 +140,36 @@
 }
 
 @media (max-width: 45.99rem) {
-  .midnight-home .shell { width: min(34rem, calc(100% - 2.5rem)); }
-  .midnight-home .site-header { padding-block: 1.5rem 2.75rem; }
-  .midnight-home .brand { width: 7rem; }
+  :is(.midnight-home, .midnight-about) .shell { width: min(34rem, calc(100% - 2.5rem)); }
+  :is(.midnight-home, .midnight-about) .site-header { padding-block: 1.5rem 2.75rem; }
+  :is(.midnight-home, .midnight-about) .brand { width: 7rem; }
   .midnight-home .projects { gap: 2rem; }
   .midnight-home .projects > h2 { margin-bottom: -.8rem; }
 }
+
+.midnight-about .header-inner nav a[aria-current="page"] { color: var(--accent); }
+.midnight-about .header-inner nav a[aria-current="page"]::after { content: none; }
+
+.midnight-about .page-heading,
+.midnight-about .reading {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.midnight-about .page-heading { padding: 0 0 1.5rem; }
+.midnight-about .page-heading h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+
+.midnight-about .reading { color: var(--muted); }
+.midnight-about .reading .standfirst {
+  color: var(--text);
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.midnight-about .reading h2 { color: var(--text); font-weight: 700; }
+.midnight-about .reading .note { padding: 0; border: 0; background: transparent; }

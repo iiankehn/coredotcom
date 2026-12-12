@@ -2,6 +2,7 @@
   const root = document.documentElement;
   const themeKey = 'core.appearance';
   const savedKey = 'core.saved-stories';
+  const sizeKey = 'core.article-text';
 
   function read(key) {
     try {
@@ -35,16 +36,87 @@
   window.coreReader = { savedStories };
   applyTheme(read(themeKey) === 'light');
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const footer = document.querySelector('.site-footer .footer-inner');
-    if (footer) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'reader-action';
-      button.dataset.appearanceToggle = '';
-      button.textContent = 'Light theme';
-      footer.append(button);
+  const appearanceButton = () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'reader-action';
+    button.dataset.appearanceToggle = '';
+    button.textContent = 'Light theme';
+    return button;
+  };
+
+  function addRelatedStories(article) {
+    const topicLink = article.querySelector('.page-heading .overline a');
+    if (!topicLink) return;
+    const topic = new URL(topicLink.href).searchParams.get('topic');
+    if (!topic) return;
+    const footer = article.querySelector('footer.reading');
+    const sentinel = footer || article.lastElementChild;
+    if (!sentinel) return;
+
+    async function load() {
+      try {
+        const index = new URL('../index.html', location.href);
+        const response = await fetch(index);
+        if (!response.ok) return;
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const list = document.createElement('ul');
+        const seen = new Set([location.pathname]);
+        for (const story of page.querySelectorAll('main .project[data-topic]')) {
+          if (story.dataset.topic !== topic) continue;
+          const headline = story.querySelector('h1 a, h2 a, h3 a');
+          const href = headline?.getAttribute('href');
+          if (!href) continue;
+          const url = new URL(href, index);
+          if (url.origin !== index.origin || seen.has(url.pathname)) continue;
+          seen.add(url.pathname);
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.textContent = headline.textContent;
+          item.append(link);
+          const sourceDate = story.querySelector('time');
+          if (sourceDate) {
+            const date = document.createElement('time');
+            date.dateTime = sourceDate.dateTime;
+            date.textContent = sourceDate.textContent;
+            item.append(date);
+          }
+          list.append(item);
+          if (list.children.length === 3) break;
+        }
+        if (!list.children.length) return;
+        const section = document.createElement('section');
+        section.className = 'related-stories reading';
+        section.setAttribute('aria-labelledby', 'related-stories-title');
+        const title = document.createElement('h2');
+        title.id = 'related-stories-title';
+        title.textContent = 'More on this topic';
+        section.append(title, list);
+        if (footer) footer.before(section);
+        else article.append(section);
+      } catch {
+        // The article remains readable if the story index cannot be loaded.
+      }
     }
+
+    if (!('IntersectionObserver' in window)) {
+      void load();
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void load();
+    }, { rootMargin: '450px 0px' });
+    observer.observe(sentinel);
+  }
+
+  root.dataset.articleText = read(sizeKey) === 'large' ? 'large' : 'standard';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const about = document.querySelector('.midnight-about .page-heading');
+    if (about) about.append(appearanceButton());
 
     document.addEventListener('click', event => {
       if (!event.target.closest('[data-appearance-toggle]')) return;
@@ -72,8 +144,34 @@
     list.textContent = 'Saved stories';
     const notice = document.createElement('span');
     notice.setAttribute('role', 'status');
-    actions.append(save, list, notice);
+    const largeText = document.createElement('button');
+    largeText.type = 'button';
+    largeText.className = 'reader-action';
+    largeText.textContent = 'Large text';
+    const updateSize = () => {
+      largeText.setAttribute('aria-pressed', String(root.dataset.articleText === 'large'));
+    };
+    updateSize();
+    largeText.addEventListener('click', () => {
+      const size = root.dataset.articleText === 'large' ? 'standard' : 'large';
+      root.dataset.articleText = size;
+      try {
+        localStorage.setItem(sizeKey, size);
+      } catch {
+        // Text size still applies to this page when storage is unavailable.
+      }
+      updateSize();
+    });
+    addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      root.dataset.articleText = read(sizeKey) === 'large' ? 'large' : 'standard';
+      updateSize();
+    });
+
+    actions.append(save, list, largeText, appearanceButton(), notice);
     byline.after(actions);
+    applyTheme(root.dataset.appearance === 'light');
+    addRelatedStories(byline.closest('article'));
 
     const story = location.pathname;
     const update = () => save.setAttribute('aria-pressed', String(savedStories().has(story)));

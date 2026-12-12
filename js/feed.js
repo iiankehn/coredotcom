@@ -81,6 +81,14 @@
     filters.append(link);
   }
 
+  if (!isArchive) {
+    const shortcut = document.createElement('a');
+    shortcut.className = 'archive-shortcut';
+    shortcut.href = archiveUrl(1, '', '') + '#archive-query';
+    shortcut.textContent = 'Search archive';
+    controls.append(shortcut);
+  }
+
   if (isArchive) {
     const form = document.createElement('form');
     form.className = 'archive-search';
@@ -182,6 +190,7 @@
   title.textContent = titleText;
   latest.remove();
   feed.prepend(title, controls);
+  if (location.hash === '#archive-query') controls.querySelector('input').focus();
 
   if (search) {
     const results = document.createElement('p');

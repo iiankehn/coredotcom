@@ -57,10 +57,6 @@
 
 @media (max-width: 32rem) {
   .archive-search label { width: 100%; }
-  .site-footer .footer-inner {
-    gap: .25rem .75rem;
-    flex-wrap: wrap;
-  }
 }
 
 html[data-appearance="light"] { color-scheme: light; }
@@ -79,10 +75,36 @@ html[data-appearance="light"] :is(.midnight-home, .midnight-about, .midnight-pos
     var(--bg);
 }
 
-html[data-appearance="light"] .project.has-image p:not(.tag),
-html[data-appearance="light"] .site-footer .footer-inner { color: var(--muted); }
+html[data-appearance="light"] .project.has-image p:not(.tag) { color: var(--muted); }
 html[data-appearance="light"] .skip { color: #fff; }
 html[data-appearance="light"] :is(.topic-filter a[aria-current="true"], .reader-action[aria-pressed="true"]) {
   background: #d9e7f8;
   color: var(--text);
 }
+
+.archive-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: .9rem;
+  color: var(--accent);
+}
+
+.midnight-about .page-heading .reader-action { margin-top: .75rem; }
+
+html[data-article-text="large"] .midnight-post article > div.reading {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+
+html[data-article-text="large"] .midnight-post article > div.reading .standfirst {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+}
+
+.midnight-post .related-stories {
+  margin-block: 2.75rem 2rem;
+}
+.midnight-post .related-stories h2 { margin: 0 0 .75rem; }
+.related-stories ul { display: grid; gap: .9rem; padding: 0; list-style: none; }
+.related-stories li a { display: block; color: var(--text); font-weight: 600; }
+.related-stories time { color: var(--muted); font-size: .85rem; }

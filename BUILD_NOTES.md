@@ -1,109 +1,59 @@
-# Build Notes
+# CORE publishing and development guide
 
-## Project goals
+This guide describes the current site, not an earlier design. CORE is a static publication at https://core.iiankehn.com/. It uses HTML, CSS and small JavaScript modules, and GitHub Pages publishes the repository root from `main`.
 
-CORE is a durable, server-independent publication. It uses semantic HTML, one human-readable CSS file, and a small dependency-free JavaScript file. There is nothing to install, compile, or update.
+## Editorial standards
 
-## Visual design
+Cover distinct consumer technology developments that matter to readers. The established recurring sources are The Verge, Thurrott, AppleInsider, 9to5Mac, Windows Central, 9to5Google, and Apple Newsroom. Verify important claims against official announcements or primary documentation where possible. A one-off source doesn't automatically become a recurring source.
 
-The site is a modern interpretation of Microsoft Metro with a fixed dark presentation. It shares its design language with Iian's other sites, using a CORE-specific accent.
+- Check the published archive for duplicate coverage before writing.
+- Use the original source's publication date, not the date of posting to CORE.
+- Write original headlines and body copy. Explain what happened, who it affects, and why it matters. Label rumors or unverified reports clearly.
+- Link the original reporting and any primary sources in a Sources section.
+- Use relevant, appropriately licensed press art or original artwork. Give each article a meaningful image description and an accurate image credit.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--bg` | `#101010` | Page background |
-| `--surface` | `#1c1c1c` | Cards and raised surfaces |
-| `--text` | `#f5f5f5` | Body text |
-| `--muted` | `#b0b0b0` | Secondary text |
-| `--line` | `#383838` | Dividers |
-| `--accent` | `#64d8c8` | Links, focus rings, highlights |
-| `--accent-hover` | `#9de8dd` | Link hover |
+## Add an article
 
-The font stack begins with Segoe UI Variable and Segoe UI, then falls back to platform fonts. Every page declares `color-scheme: dark` and `theme-color` `#101010`. There is no light mode or theme toggle; don't reintroduce one without a deliberate design decision.
+1. Copy `templates/post-template.html` to `posts/<descriptive-slug>.html`. Never rename published article paths.
+2. Use the next unused field-note number in the topic line and end note. Check existing posts numerically, not by filename:
 
-## Page structure
+   ```sh
+   grep -ho 'Field note [0-9]*' posts/*.html | sort -t' ' -k3 -n | tail -1
+   ```
 
-Every page contains the same three regions:
+3. Replace the title, meta description, headline, deck, byline, original publication date and reading time. The readable date must match the `datetime` value. Keep the description and deck concise.
+4. Use a topic key from `js/feed.js` in the topic link and matching homepage card. Add the featured image after the article header with meaningful alt text. New illustrations use optimized, wide 1672 × 941 WebP artwork where practical; retain existing article assets and their credits.
+5. Write the article in the `.reading` container. Include a Sources aside before the end note and an image credit where appropriate.
+6. Add an `article.project.has-image` card in `index.html`, newest first. Keep its headline, deck, date, reading time, topic, image and article links consistent with the post. The first story uses the featured headline; later cards appear under Latest. Keep the former first image lazy-loaded when it moves down.
+7. Regenerate responsive image previews:
 
-1. A header with the CORE wordmark and Blog and About links shown directly; there is no collapsed menu.
-2. A unique `<main>` region for the page content.
-3. A compact footer.
+   ```sh
+   python3 scripts/prepare_feed_images.py
+   ```
 
-**Homepage.** `.page-heading` introduces the blog, followed by `section.projects`, a grid of story cards. Each card is an `article.project.has-image` containing:
+   This script uses Pillow and writes the 320px and 768px WebP previews and the corresponding `srcset`/ `sizes` attributes.
 
-- a decorative `.tile-image` background (`alt=""`, `aria-hidden="true"`), with `loading="lazy"` on every card except the first
-- a `.tag` holding the `<time>` and reading time
-- an `h3` headline link
-- a one-sentence summary that matches the article's deck
-- a `.project-link` “Read report” link
+## Site design
 
-**Articles.** These use `.page-heading` with `.back-link` and `.overline` (`Category · Field note NNN`), then the `h1`, `.article-deck`, and `.byline`. Next come `figure.article-image`, the `.reading` body (`.standfirst` for the opening paragraph and `h2` section headings), an `aside.reading` source credit, and `footer.reading` with the end-note number.
+- `css/style.css`: shared layout, typography and base components.
+- `css/midnight.css`: current Midnight layout, background and blue accent.
+- `css/feed.css`: feed, topic discovery, archive and search.
+- `css/reader.css`: light appearance, saved stories and reading controls.
+- `js/feed.js`: Latest, For you, Saved and Explore views, topic filters, search and pagination.
+- `js/reader.js`: light/Midnight appearance, saved stories, article text size and related stories. Reader choices stay in local browser storage.
 
-**About page.** It uses `.page-heading` and `.reading`.
+Use the existing responsive layout and wordmarks. The default Midnight theme is not a fixed-dark-only site; preserve the available light appearance. Keep existing skip links, focus states, form labels, semantic landmarks, image descriptions and reduced-motion behavior. Change stylesheet or script version query strings consistently where relevant.
 
-## Paths
+## Verify and publish
 
-Root pages reference `css/…`, `js/…`, and `assets/…`. Pages in `posts/` use `../css/…`, `../assets/…`, and `../index.html`. Every page has an explicit `.html` URL, so don't rename existing files.
+Preview with `python3 -m http.server 8000`. Check the homepage, Explore, About and the affected articles at narrow and wide widths. Verify links, image loading, topic navigation, field-note numbers and source credits. Ensure newer content is first and its homepage card matches the article.
 
-## Adding posts
+The social publishing workflow runs the standard-library unit tests:
 
-1. Copy `templates/post-template.html` into `posts/`. Never edit the template as the live post.
-2. Use the next unused field-note number; check the highest existing one with `grep -ho 'Field note [0-9]*' posts/*.html | sort | tail -1`. Use it in both the overline and the end note.
-3. Date the post by the original source's publication date. Use `<time datetime="YYYY-MM-DD">` with a matching readable date.
-4. Add the featured figure after the header. The template doesn't include it:
-   `<figure class="article-image"><img src="../assets/images/NAME.webp" alt="Meaningful description" width="1672" height="941"></figure>`
-5. Add the source credit before the end note: an `aside.reading` with `<strong>Original reporting</strong>`, links to the reporting and any official confirmation, and an image credit.
-6. Add the matching card to `index.html` in date order, newest first. Update the URL in both the headline and “Read report” links. Keep the headline, summary, date, reading time, and image identical between the card and the article. Give the previous first card `loading="lazy"`.
+```sh
+python3 -m unittest discover -s tests -v
+```
 
-### Editorial defaults
+Its CI runner installs ImageMagick and librsvg2-bin for image preparation. These are publishing tools, not site runtime requirements.
 
-- Approved recurring sources: The Verge, Thurrott, AppleInsider, 9to5Mac, 9to5Google, Windows Central, and Apple Newsroom. Confirm claims with an official primary source where one exists. A one-off source used for a single story does not join this list.
-- Check existing posts before picking a story to avoid duplicate coverage.
-- Write original headlines and copy, separate rumor from confirmed news, and credit the original reporting.
-- Every post needs relevant featured artwork, also used on its card. Use official press images where they're appropriate and permitted; otherwise use original, colorful artwork specific to the story. Save images as optimized WebP files at 1672 × 941.
-
-## Styling map
-
-- `:root` — color tokens
-- `.site-header`, `.brand`, `.header-inner nav` — shared header
-- `.page-heading`, `.overline`, `.back-link` — page titles
-- `.projects`, `.project`, `.project.has-image`, `.tile-image`, `.tag`, `.project-link` — homepage cards
-- `.article-deck`, `.byline`, `.article-image`, `.reading`, `.standfirst` — articles
-- `.site-footer` — shared footer
-
-**Breakpoints.** Media queries at `800px` and `600px` handle tablet and phone, with a small `360px` adjustment. There are also reduced-motion and print rules.
-
-**Metadata separators.** `.byline` and `article > footer.reading` use flex wrapping, with a `> * + *::before` rule inserting the middle-dot separators. This handles any mix of `span` and `time` elements; don't add separators by hand.
-
-**Cache-busting.** Pages load `css/style.css?v=story-separators-20261013`. After changing the stylesheet, update that version string in `index.html`, `about.html`, every file in `posts/`, and the template.
-
-## Accessibility
-
-- Semantic landmarks and heading order support assistive technology.
-- A skip link appears when it receives keyboard focus.
-- Focus states use a 2px accent outline (`:focus-visible`).
-- Text uses relative units, and layouts tolerate 200% text enlargement.
-- `prefers-reduced-motion` disables transitions and the card image hover effect.
-- The current page is marked with `aria-current="page"`, not color alone.
-- Article images have meaningful alt text; homepage card images are decorative because the card text identifies the story.
-- `js/main.js` supports `aria-expanded`, Escape, outside clicks, focus return, and closing at desktop widths when `.menu-toggle` and `.mobile-nav` markup is present.
-
-## Deployment
-
-No build command is required.
-
-### GitHub Pages
-
-Deploys from `main`, root `/`. The `CNAME` file keeps the custom domain `core.iiankehn.com`, and DNS is managed through Cloudflare. After pushing, the “pages build and deployment” workflow publishes the site, usually within a minute.
-
-### Other hosts
-
-Serve the repository root as a static directory, with `index.html` as the default document. No rewrites are needed.
-
-## Pre-publish checklist
-
-- Open the homepage, the About page, and every new post.
-- Test at phone, tablet, and desktop widths, and confirm there is no horizontal scrolling.
-- Check relative links and image loading from both root pages and `posts/`.
-- Verify titles, meta descriptions, dates, reading times, credits, and field-note numbers.
-- Confirm the card and the article match, and that the cards are in date order.
-- Keep `CNAME` while the custom domain is in use.
+GitHub Pages deploys from `main` at `core.iiankehn.com`. Preserve `CNAME`. Verify that any new article is live after deployment. Only new article changes trigger automatic Threads distribution; don't duplicate those posts or change the integration's settings as routine site work. Use [Threads publishing](docs/threads.md) for validation, token handling and safe retries.

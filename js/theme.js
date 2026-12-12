@@ -1,1 +1,0 @@
-/* The Metro website uses a fixed dark theme. */

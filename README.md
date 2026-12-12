@@ -1,53 +1,38 @@
-# CORE by Iian Kehn
+# CORE
 
-CORE is a static publication covering phones, computers, operating systems, software, and services. It is written in plain HTML and one CSS file, with a small vanilla JavaScript file for menu behavior; there is no framework, package manager, database, or build step.
+[CORE](https://core.iiankehn.com/) is Iian Kehn's independent consumer technology publication. It covers phones, computers, software, services, and the technology people use every day.
 
-The site uses a fixed dark theme inspired by Microsoft Metro: large lightweight type, flat surfaces, generous spacing, and a teal accent. There is no light mode.
+The site is built with plain HTML, CSS, and JavaScript. It runs on GitHub Pages without a server, database, framework, or build step.
 
-Live site: https://core.iiankehn.com
+## Explore the source
 
-## What is included
+- `index.html` is the story feed. The first story is featured, followed by recent coverage.
+- `posts/` contains the individual articles, each with its own permanent URL.
+- `about.html` introduces the publication.
+- `templates/post-template.html` is the starting point for new articles.
+- `css/` and `js/` control the layout, appearance, feed, and reading settings.
+- `assets/brand/` and `assets/images/` contain brand assets and story illustrations.
+- `scripts/prepare_feed_images.py` generates smaller story image previews.
+- `scripts/social_publish.py`, `tests/`, and `.github/workflows/` support the Threads publishing workflow.
 
-- `index.html` — blog homepage; every story card is written by hand
-- `about.html` — About page
-- `posts/*.html` — individual articles, each a complete page
-- `templates/post-template.html` — starting point for a new article
-- `css/style.css` — all layout, typography, color, and responsive rules
-- `js/main.js` — accessible mobile-menu behavior; exits early on pages without menu controls, which currently includes all of them
-- `js/theme.js` — placeholder comment noting the fixed dark theme; not loaded by any page
-- `assets/images/` — WebP featured artwork, 1672 × 941
-- `BUILD_NOTES.md` — structure, publishing, and deployment details
-- `CNAME` — GitHub Pages custom domain
+CORE defaults to Midnight, with an optional light theme. Readers can explore topics, search the archive, save stories, choose preferred topics, and adjust article text size. Preferences are stored in their own browser.
 
-## Run locally
+## Preview locally
 
 From the repository root:
 
-```bash
+```sh
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Open http://localhost:8000 in a browser.
 
-## Publish a new post
+## Publish a story
 
-1. Copy `templates/post-template.html` into `posts/` with a short lowercase filename, such as `posts/my-new-post.html`.
-2. Replace the title, meta description, category and field-note number, headline, deck, date, reading time, body, and end-note number.
-3. Add the featured image figure and the “Original reporting” credit. The template doesn't include them; copy them from a recent post.
-4. Add a matching `.project.has-image` card to `index.html` in date order, newest first. Set its `data-topic` to a topic key from `js/feed.js` and use the same key in the article’s topic link.
-5. Generate feed previews with `python scripts/prepare_feed_images.py` (requires Pillow), and include the new previews in the commit.
-6. Preview the homepage and the post, then commit to `main`.
+Read [the publishing guide](BUILD_NOTES.md) before adding an article. It explains how to select and credit sources, use the article template, prepare artwork and keep the homepage consistent.
 
-See `BUILD_NOTES.md` for the full checklist.
+GitHub Pages publishes from `main`. Changes to article files can also trigger the existing Threads integration. See [Threads publishing](docs/threads.md) for the account validation, activation and retry process. Do not create a second social post manually for an article already recorded by the integration.
 
-## Deployment
+## Content and licensing
 
-GitHub Pages serves the site from `main`, root `/`. Pushing to `main` publishes it. Any other static host works too, with no build command.
-
-## Design changes
-
-Colors and sizing values are custom properties under `:root` at the top of `css/style.css`. When changing the stylesheet, also bump its `?v=` query string in every page so browsers fetch the new version.
-
-## License and content
-
-Site code may be adapted for personal use. Written content remains © Iian Kehn unless stated otherwise.
+Written content is © Iian Kehn unless otherwise stated. Site code may be adapted for personal use. Original source links and image credits remain with the articles.

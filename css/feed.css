@@ -100,12 +100,20 @@
 .topic-filter {
   display: flex;
   flex: 1 0 100%;
-  flex-wrap: wrap;
-  gap: .25rem .375rem;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: .375rem;
+  overflow-x: auto;
+  padding: .3125rem;
+  scroll-padding-inline: .3125rem;
+  scrollbar-width: thin;
 }
 
 .topic-filter a {
   display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
   min-height: 2.75rem;
   padding: .375rem .625rem;

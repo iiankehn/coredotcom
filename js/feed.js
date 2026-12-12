@@ -136,6 +136,16 @@
     }
   });
   latest.after(controls);
+  requestAnimationFrame(() => {
+    const active = filters.querySelector('[aria-current]');
+    if (!active) return;
+    const row = filters.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.left < row.left || item.right > row.right) {
+      filters.scrollLeft += (item.left + item.right - row.left - row.right) / 2;
+    }
+  });
+
 
   for (const story of stories) {
     story.hidden = !visible.includes(story);

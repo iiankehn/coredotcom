@@ -26,12 +26,24 @@
 
   const params = new URLSearchParams(location.search);
   const requested = params.get('topic');
-  const topic = labels.has(requested) || requested === 'for-you' ? requested : '';
-  const isArchive = params.has('archive') || Boolean(topic);
+  const topic = labels.has(requested) || ['for-you', 'saved'].includes(requested) ? requested : '';
+  const search = (params.get('q') || '').trim().slice(0, 120);
+  const isArchive = params.has('archive') || Boolean(topic || search);
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  const terms = normalize(search).split(/\s+/).filter(Boolean);
+  const savedStories = window.coreReader?.savedStories() || new Set();
+  const headlineOf = story => story.querySelector('h1 a, h2 a, h3 a');
   const topicOf = story => labels.has(story.dataset.topic) ? story.dataset.topic : 'general-tech';
   const matches = stories.filter(story => {
-    if (topic === 'for-you') return preferred.includes(topicOf(story));
-    return !topic || topicOf(story) === topic;
+    const key = topicOf(story);
+    const headline = headlineOf(story);
+    if (topic === 'for-you' && !preferred.includes(key)) return false;
+    if (topic === 'saved' && !savedStories.has(headline?.pathname)) return false;
+    if (labels.has(topic) && topic !== key) return false;
+    if (!terms.length) return true;
+    const summary = story.querySelector('p:not(.tag)')?.textContent || '';
+    const text = normalize(`${headline?.textContent || ''} ${summary} ${labels.get(key)}`);
+    return terms.every(term => text.includes(term));
   });
   const homeLimit = 12;
   const archivePageSize = 20;
@@ -40,9 +52,10 @@
   const start = isArchive ? (page - 1) * archivePageSize : 0;
   const visible = matches.slice(start, start + (isArchive ? archivePageSize : homeLimit));
 
-  function archiveUrl(number, filter = topic) {
+  function archiveUrl(number, filter = topic, term = search) {
     const query = new URLSearchParams({ archive: number });
     if (filter) query.set('topic', filter);
+    if (term) query.set('q', term);
     return `?${query}`;
   }
 
@@ -57,14 +70,37 @@
         <button type="submit">Save topics</button>
         <p role="status"></p>
       </form>
-    </details>`;
+    </details>
+    <button type="button" class="reader-action" data-appearance-toggle>Light theme</button>`;
   const filters = controls.querySelector('.topic-filter');
-  for (const [key, label] of [['', 'All topics'], ['for-you', 'For you'], ...labels]) {
+  for (const [key, label] of [['', 'All topics'], ['for-you', 'For you'], ['saved', 'Saved stories'], ...labels]) {
     const link = document.createElement('a');
     link.href = archiveUrl(1, key);
     link.textContent = label;
     if (key === topic) link.setAttribute('aria-current', 'true');
     filters.append(link);
+  }
+
+  if (isArchive) {
+    const form = document.createElement('form');
+    form.className = 'archive-search';
+    form.setAttribute('role', 'search');
+    form.innerHTML = `
+      <label for="archive-query">Search stories</label>
+      <input id="archive-query" name="q" type="search" maxlength="120">
+      <button type="submit">Search</button>`;
+    form.querySelector('input').value = search;
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      location.assign(archiveUrl(1, topic, form.querySelector('input').value.trim()));
+    });
+    if (search) {
+      const clear = document.createElement('a');
+      clear.href = archiveUrl(1, topic, '');
+      clear.textContent = 'Clear search';
+      form.append(clear);
+    }
+    controls.prepend(form);
   }
 
   const preferences = controls.querySelector('.topic-preferences');
@@ -85,7 +121,7 @@
     const keys = new FormData(preferences).getAll('preferred');
     try {
       localStorage.setItem(storageKey, JSON.stringify(keys));
-      location.assign(archiveUrl(1, keys.length ? 'for-you' : ''));
+      location.assign(archiveUrl(1, keys.length ? 'for-you' : '', ''));
     } catch {
       preferences.querySelector('[role="status"]').textContent =
         'This browser could not save your topics. You can still filter by topic.';
@@ -106,7 +142,7 @@
     if (story.hidden || isArchive) continue;
 
     const image = story.querySelector(':scope > .tile-image');
-    const headlineLink = story.querySelector('h1 a, h2 a, h3 a');
+    const headlineLink = headlineOf(story);
     if (!image || !headlineLink) continue;
 
     const imageLink = document.createElement('a');
@@ -125,7 +161,7 @@
   if (!isArchive) {
     if (stories.length <= homeLimit) return;
     const allStories = document.createElement('a');
-    allStories.href = archiveUrl(1);
+    allStories.href = archiveUrl(1, '', '');
     allStories.textContent = 'Browse all stories →';
     nav.append(allStories);
     feed.after(nav);
@@ -134,7 +170,7 @@
 
   feed.classList.add('story-archive');
   feed.setAttribute('aria-label', 'All stories');
-  const titleText = topic === 'for-you' ? 'For you' : (labels.get(topic) || 'All stories');
+  const titleText = ({ 'for-you': 'For you', saved: 'Saved stories' })[topic] || labels.get(topic) || 'All stories';
   document.title = `${titleText} — CORE`;
   const latestLink = document.querySelector('.header-inner a[href="#latest"]');
   if (latestLink) {
@@ -146,6 +182,13 @@
   title.textContent = titleText;
   latest.remove();
   feed.prepend(title, controls);
+
+  if (search) {
+    const results = document.createElement('p');
+    results.className = 'archive-results';
+    results.textContent = `${matches.length} ${matches.length === 1 ? 'result' : 'results'} for “${search}”`;
+    controls.after(results);
+  }
 
   for (const story of visible) {
     const heading = story.querySelector('h1, h2, h3');
@@ -159,7 +202,9 @@
     const empty = document.createElement('p');
     empty.textContent = topic === 'for-you' && !preferred.length
       ? 'Choose your preferred topics to see stories here.'
-      : 'No stories in this selection yet.';
+      : topic === 'saved' && !savedStories.size
+        ? 'Open any article and select Save story to add it here.'
+        : 'No stories match this selection.';
     controls.after(empty);
     return;
   }

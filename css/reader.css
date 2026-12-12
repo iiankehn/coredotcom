@@ -1,0 +1,88 @@
+.reader-action,
+.article-reader-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 0;
+  padding: .375rem .625rem;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reader-action[aria-pressed="true"] {
+  background: #202e43;
+  color: var(--text);
+}
+.reader-action:focus-visible,
+.archive-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.article-reader-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .125rem .5rem;
+  margin-top: .5rem;
+  font-size: .9rem;
+}
+.article-reader-actions [role="status"]:empty { display: none; }
+.article-reader-actions [role="status"] { color: var(--muted); }
+
+.archive-search {
+  display: flex;
+  align-items: center;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: .375rem .625rem;
+}
+.archive-search input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .375rem .625rem;
+  border: 1px solid var(--muted);
+  border-radius: .5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.archive-search a,
+.archive-results { color: var(--muted); }
+.archive-results { margin: 0; }
+
+@media (max-width: 32rem) {
+  .archive-search label { width: 100%; }
+  .site-footer .footer-inner {
+    gap: .25rem .75rem;
+    flex-wrap: wrap;
+  }
+}
+
+html[data-appearance="light"] { color-scheme: light; }
+html[data-appearance="light"] :is(.midnight-home, .midnight-about, .midnight-post) {
+  --bg: #f4f7fb;
+  --surface: #e7edf6;
+  --text: #101c30;
+  --muted: #43536a;
+  --line: #acc0d7;
+  --accent: #005a96;
+  --image-shadow: 0 .75rem 1.75rem -1rem #20395866, 0 1.8rem 3.8rem -2.25rem #18345055;
+  background:
+    radial-gradient(ellipse 56rem 38rem at 74% 11rem, #dceafa 0%, transparent 74%),
+    radial-gradient(ellipse 46rem 34rem at 17% 35rem, #e9e9f6 0%, transparent 75%),
+    radial-gradient(ellipse 52rem 39rem at 70% 75rem, #dfebf8 0%, transparent 77%),
+    var(--bg);
+}
+
+html[data-appearance="light"] .project.has-image p:not(.tag),
+html[data-appearance="light"] .site-footer .footer-inner { color: var(--muted); }
+html[data-appearance="light"] .skip { color: #fff; }
+html[data-appearance="light"] :is(.topic-filter a[aria-current="true"], .reader-action[aria-pressed="true"]) {
+  background: #d9e7f8;
+  color: var(--text);
+}

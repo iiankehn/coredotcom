@@ -1,5 +1,5 @@
 .reader-action,
-.article-reader-actions a {
+.reading-settings summary {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -17,6 +17,7 @@
   color: var(--text);
 }
 .reader-action:focus-visible,
+.reading-settings summary:focus-visible,
 .archive-search input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -24,7 +25,7 @@
 
 .article-reader-actions {
   display: flex;
-  align-items: center;
+  align-items: start;
   flex-wrap: wrap;
   gap: .125rem .5rem;
   margin-top: .5rem;
@@ -108,3 +109,15 @@ html[data-article-text="large"] .midnight-post article > div.reading .standfirst
 .related-stories ul { display: grid; gap: .9rem; padding: 0; list-style: none; }
 .related-stories li a { display: block; color: var(--text); font-weight: 600; }
 .related-stories time { color: var(--muted); font-size: .85rem; }
+
+.reading-settings summary {
+  display: list-item;
+  width: max-content;
+  padding-block: .55rem;
+}
+
+.reading-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .5rem;
+}

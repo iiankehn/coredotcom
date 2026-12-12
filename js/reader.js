@@ -139,9 +139,6 @@
     save.type = 'button';
     save.className = 'reader-action';
     save.textContent = 'Save story';
-    const list = document.createElement('a');
-    list.href = new URL('../index.html?archive=1&topic=saved', location.href).href;
-    list.textContent = 'Saved stories';
     const notice = document.createElement('span');
     notice.setAttribute('role', 'status');
     const largeText = document.createElement('button');
@@ -168,7 +165,15 @@
       updateSize();
     });
 
-    actions.append(save, list, largeText, appearanceButton(), notice);
+    const settings = document.createElement('details');
+    settings.className = 'reading-settings';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Reading settings';
+    const options = document.createElement('div');
+    options.className = 'reading-options';
+    options.append(largeText, appearanceButton());
+    settings.append(summary, options);
+    actions.append(save, settings, notice);
     byline.after(actions);
     applyTheme(root.dataset.appearance === 'light');
     addRelatedStories(byline.closest('article'));

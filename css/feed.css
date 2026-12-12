@@ -31,7 +31,7 @@
 
 .midnight-home .story-archive .project .tag { margin: 0; }
 .midnight-home .story-archive .project h2 {
-  margin: .25rem 0 0;
+  margin: 0 0 .25rem;
   font-size: clamp(1.15rem, 2.5vw, 1.45rem);
   line-height: 1.3;
 }
@@ -99,7 +99,6 @@
 
 .topic-filter {
   display: flex;
-  flex: 1 0 100%;
   min-width: 0;
   max-width: 100%;
   flex-wrap: nowrap;
@@ -162,3 +161,50 @@
 }
 .topic-preferences p:empty { display: none; }
 .midnight-home .project .tag a { color: var(--accent); }
+
+.feed-views {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+}
+
+.feed-views a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.feed-views a:hover { color: var(--accent); }
+.feed-views a[aria-current="true"] {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+.topic-strip { position: relative; flex: 1 0 100%; min-width: 0; }
+.topic-strip::before,
+.topic-strip::after {
+  position: absolute;
+  inset-block: 0;
+  width: 1.25rem;
+  pointer-events: none;
+  z-index: 1;
+}
+.topic-strip[data-start]::before {
+  content: "";
+  inset-inline-start: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+.topic-strip[data-end]::after {
+  content: "";
+  inset-inline-end: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+.topic-strip:has(:focus-visible)::before,
+.topic-strip:has(:focus-visible)::after { content: none; }
+
+.midnight-home .project .tag a { white-space: nowrap; }

@@ -1,0 +1,76 @@
+name: Recover December 14 Threads posts
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-december-14-threads.yml']
+permissions:
+  contents: write
+concurrency:
+  group: core-social-publishing
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.event.head_commit.message == 'Recover remaining December 14 Threads posts'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - run: sudo apt-get update -qq && sudo apt-get install -y imagemagick
+      - name: Reconcile this batch
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          LEDGER_COMMIT: 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+          from scripts import social_publish as social
+
+          slugs = ('ios-28-iphone-multitasking-rumor-2026', 'openai-skydive-mac-voice-control-2026', 'xbox-insider-pc-app-redesign-2026')
+          ledger = json.loads(social.LEDGER.read_text())
+          uid, auth = social.profile()
+          base = 'https://graph.threads.net/v1.0/'
+          items = social.request(base + f'{uid}/threads?fields=id,text,permalink&limit=50', headers=auth)['data']
+          siblings = ('gemini-agent-meta-muse-2026', 'apple-ios-ipados-27-3-release-2026', 'apple-watch-audio-intelligence-delay-2026')
+          recent_ids = {str(item['id']) for item in items}
+          if not all(str(ledger[f'posts/{slug}.html']['threads']['id']) in recent_ids for slug in siblings):
+              raise SystemExit('Recent feed could not be verified')
+          failed = []
+          for slug in slugs:
+              key = f'posts/{slug}.html'
+              state = ledger.get(key, {}).get('threads')
+              if state and state.get('status') == 'published':
+                  continue
+              try:
+                  matches = [item for item in items if slug in (item.get('text') or '')]
+                  if len(matches) > 1:
+                      raise social.APIError('Multiple existing matches')
+                  if matches:
+                      ledger.setdefault(key, {})['threads'] = {'status': 'published', 'id': str(matches[0]['id'])}
+                      social.save(ledger)
+                  else:
+                      article, url = social.public_article(social.ROOT / key)
+                      if state == {'status': 'pending'}:
+                          article.media_path = Path(f'.github/threads-media/{slug}.jpg')
+                          if not (social.ROOT / article.media_path).is_file():
+                              raise social.APIError('Missing prepared illustration')
+                          identifier = social.threads(article, url)
+                          ledger[key]['threads'] = {'status': 'published', 'id': identifier}
+                          social.save(ledger)
+                      elif state is None:
+                          article.media_path = social.prepare_image(article, url, social.ROOT / key)
+                          subprocess.run(['git', 'add', '--', article.media_path], check=True)
+                          social.publish_once(ledger, key, 'threads', article, url)
+                      else:
+                          raise social.APIError('Unexpected state')
+                  print('Confirmed:', slug, ledger[key]['threads']['id'])
+              except social.APIError as error:
+                  print('Needs review:', slug, str(error))
+                  failed.append(slug)
+          if failed:
+              raise SystemExit(1)
+          PY

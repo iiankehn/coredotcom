@@ -66,6 +66,11 @@
       "tested": true
     }
   },
+  "posts/classic-outlook-windows-support-2035.html": {
+    "threads": {
+      "status": "pending"
+    }
+  },
   "posts/discord-phoenix-rust-early-access-2026.html": {
     "threads": {
       "id": "18124298426074283",
